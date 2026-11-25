@@ -4,6 +4,8 @@ import qbs.FileInfo
 QtApplication {
     Depends { name: "Qt.widgets" }
 
+    cpp.includePaths: [sourceDirectory]
+
     cpp.defines: [
         // You can make your code fail to compile if it uses deprecated APIs.
         // In order to do so, uncomment the following line.
@@ -11,6 +13,8 @@ QtApplication {
     ]
 
     files: [
+        "bingoframe.cpp",
+        "bingoframe.h",
         "main.cpp",
         "mainwindow.cpp",
         "mainwindow.h",
