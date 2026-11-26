@@ -15,6 +15,9 @@ QtApplication {
     files: [
         "bingoframe.cpp",
         "bingoframe.h",
+        "bingoitemsmanager.cpp",
+        "bingoitemsmanager.h",
+        "defaultset.txt",
         "main.cpp",
         "mainwindow.cpp",
         "mainwindow.h",
