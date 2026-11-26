@@ -19,6 +19,9 @@ public slots:
     void newGame(int number = 5);
 
 private:
+    void getDefaultData();
+
+private:
     QGridLayout *m_grid;
     std::vector<std::vector<std::unique_ptr<QPushButton>>> m_buttons;
 };
