@@ -29,6 +29,7 @@ void BingoFrame::newGame(int number)
                 m_grid->addWidget(row.back().get(), i, j);
             }
         }
+        return;
     }
     for (int i = 0; i < number; ++i) {
         auto &row = m_buttons.emplace_back();
@@ -41,6 +42,9 @@ void BingoFrame::newGame(int number)
             button->setMaximumHeight(BUTTON_SIZE);
             button->setMinimumHeight(BUTTON_SIZE);
             button->resize(button->sizeHint().width(), button->sizeHint().height());
+            connect(button.get(), &QPushButton::toggled, this, [this, i, j, &button](bool checked){
+                qDebug() << i << j << checked;
+            });
 
             row.push_back(std::move(button));
             m_grid->addWidget(row.back().get(), i, j);
