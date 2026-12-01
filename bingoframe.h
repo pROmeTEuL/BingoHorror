@@ -20,10 +20,13 @@ public slots:
 
 private:
     void getDefaultData();
+    void checkBingo();
 
 private:
     QGridLayout *m_grid;
     std::vector<std::vector<std::unique_ptr<QPushButton>>> m_buttons;
+    std::vector<std::vector<bool>> m_table;
+    int m_size = 0;
 };
 
 #endif // BINGOFRAME_H
