@@ -8,6 +8,14 @@
 #include <memory>
 #include <vector>
 
+struct BingoType {
+    const static int
+    COLUMN = 0,
+    ROW = 1,
+    F_DIAG = 3,
+    S_DIAG = 4;
+};
+
 class QGridLayout;
 
 class BingoFrame : public QFrame

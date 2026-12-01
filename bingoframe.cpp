@@ -26,7 +26,7 @@ constexpr auto bingoStyle = R"(
     }
 
     QPushButton:checked {
-        background-color: #200000;
+        background-color: #700000;
         border: 2px solid white;
     }
 )";
@@ -84,6 +84,62 @@ void BingoFrame::newGame(int number)
 
 void BingoFrame::updateBingo()
 {
+    auto changedStatus = [this](int type, bool status, int k = -1) -> void {
+        switch (type) {
+        case BingoType::COLUMN:
+            std::cout << "Column " << k + 1 << " changed from "
+                      << m_bingos[BingoType::COLUMN][k] << " to " << status << std::endl;
+            if (status == true) {
+                for(int i = 0; i < m_size; ++i) {
+                    m_buttons[i][k]->setStyleSheet(bingoStyle);
+                }
+            } else {
+                for(int i = 0; i < m_size; ++i) {
+                    m_buttons[i][k]->setStyleSheet(normalStyle);
+                }
+            }
+            return;
+        case BingoType::ROW:
+            std::cout << "Row " << k + 1 << " changed from "
+                      << m_bingos[BingoType::ROW][k] << " to " << status << std::endl;
+            if (status == true) {
+                for(int j = 0; j < m_size; ++j) {
+                    m_buttons[k][j]->setStyleSheet(bingoStyle);
+                }
+            } else {
+                for(int j = 0; j < m_size; ++j) {
+                    m_buttons[k][j]->setStyleSheet(normalStyle);
+                }
+            }
+            return;
+        case BingoType::F_DIAG:
+            std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << status << std::endl;
+            if (status == true) {
+                for(int i = 0; i < m_size; ++i) {
+                    m_buttons[i][i]->setStyleSheet(bingoStyle);
+                }
+            } else {
+                for(int i = 0; i < m_size; ++i) {
+                    m_buttons[i][i]->setStyleSheet(normalStyle);
+                }
+            }
+            return;
+        case BingoType::S_DIAG:
+            std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << status << std::endl;
+            if (status == true) {
+                for(int i = 0; i < m_size; ++i) {
+                    m_buttons[i][m_size - i - 1]->setStyleSheet(bingoStyle);
+                }
+            } else {
+                for(int i = 0; i < m_size; ++i) {
+                    m_buttons[i][m_size - i - 1]->setStyleSheet(normalStyle);
+                }
+            }
+            return;
+        default:
+            std::cerr << "Unrecognized BingoType! Aborting..." << std::endl;
+        }
+    };
     bool f_diag = true, s_diag = true;
     for (int i = 0; i < m_size; ++i) {
         bool row = true, column = true;
@@ -95,21 +151,27 @@ void BingoFrame::updateBingo()
             if (!row && ! column)
                 break;
         }
-        if (m_bingos[0][i] != column)
-            std::cout << "Column " << i + 1 << " changed from " << m_bingos[0][i] << " to " << column << std::endl;
-        m_bingos[0][i] = column;
-        if (m_bingos[1][i] != row)
-            std::cout << "Row " << i + 1 << " changed from " << m_bingos[1][i] << " to " << row << std::endl;
-        m_bingos[1][i] = row;
+
+        if (m_bingos[BingoType::COLUMN][i] != column)
+            changedStatus(BingoType::COLUMN, column, i);
+        m_bingos[BingoType::COLUMN][i] = column;
+
+        if (m_bingos[BingoType::ROW][i] != row)
+            changedStatus(BingoType::ROW, row, i);
+        m_bingos[BingoType::ROW][i] = row;
+
         if (!m_table[i][i])
             f_diag = false;
+
         if(!m_table[i][m_size - i - 1])
             s_diag = false;
     }
+
     if (m_f_diag_bingo != f_diag)
-        std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << f_diag << std::endl;
+        changedStatus(BingoType::F_DIAG, f_diag);
     m_f_diag_bingo = f_diag;
+
     if (m_s_diag_bingo != s_diag)
-        std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << s_diag << std::endl;
+        changedStatus(BingoType::S_DIAG, s_diag);
     m_s_diag_bingo = s_diag;
 }
