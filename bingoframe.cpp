@@ -35,6 +35,8 @@ void BingoFrame::newGame(int number)
     for (int i = 0; i < number; ++i) {
         auto &row = m_buttons.emplace_back();
         m_table.emplace_back();
+        m_bingos[0].push_back(false);
+        m_bingos[1].push_back(false);
         for (int j = 0; j < number; ++j) {
             m_table[i].push_back(false);
             std::unique_ptr<QPushButton> button = std::make_unique<QPushButton>(this);
@@ -47,7 +49,7 @@ void BingoFrame::newGame(int number)
             connect(button.get(), &QPushButton::toggled, this, [this, i, j, &button](bool checked){
                 qDebug() << i << j << checked;
                 m_table[i][j] = checked;
-                checkBingo();
+                updateBingo();
             });
 
             row.push_back(std::move(button));
@@ -56,11 +58,8 @@ void BingoFrame::newGame(int number)
     }
 }
 
-void BingoFrame::checkBingo()
+void BingoFrame::updateBingo()
 {
-    auto check =  [](int no, std::string form){
-        std::cout << no << form << " is checked" << std::endl;
-    };
     bool f_diag = true, s_diag = true;
     for (int i = 0; i < m_size; ++i) {
         bool row = true, column = true;
@@ -72,17 +71,21 @@ void BingoFrame::checkBingo()
             if (!row && ! column)
                 break;
         }
-        if (row)
-            check(i, "row");
-        if (column)
-            check(i, "column");
+        if (m_bingos[0][i] != column)
+            std::cout << "Column " << i + 1 << " changed from " << m_bingos[0][i] << " to " << column << std::endl;
+        m_bingos[0][i] = column;
+        if (m_bingos[1][i] != row)
+            std::cout << "Row " << i + 1 << " changed from " << m_bingos[1][i] << " to " << row << std::endl;
+        m_bingos[1][i] = row;
         if (!m_table[i][i])
             f_diag = false;
         if(!m_table[i][m_size - i - 1])
             s_diag = false;
     }
-    if (f_diag)
-        check(1, "diag");
-    if (s_diag)
-        check(2, "diag");
+    if (m_f_diag_bingo != f_diag)
+        std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << f_diag << std::endl;
+    m_f_diag_bingo = f_diag;
+    if (m_s_diag_bingo != s_diag)
+        std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << s_diag << std::endl;
+    m_s_diag_bingo = s_diag;
 }

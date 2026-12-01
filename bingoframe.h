@@ -20,12 +20,15 @@ public slots:
 
 private:
     void getDefaultData();
-    void checkBingo();
+    void updateBingo();
 
 private:
     QGridLayout *m_grid;
     std::vector<std::vector<std::unique_ptr<QPushButton>>> m_buttons;
     std::vector<std::vector<bool>> m_table;
+    std::vector<bool> m_bingos[2]; // using basic matrix sizes policy (matrix[n, m]: 0 -> n; 1 -> m)
+    bool m_f_diag_bingo = false;
+    bool m_s_diag_bingo = false;
     int m_size = 0;
 };
 
