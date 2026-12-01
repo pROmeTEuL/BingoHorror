@@ -7,6 +7,30 @@
 
 #define BUTTON_SIZE 125
 
+constexpr auto normalStyle = R"(
+    QPushButton {
+        background-color: #505050;
+        border: 2px solid white;
+    }
+
+    QPushButton:checked {
+        background-color: #202020;
+        border: 2px solid white;
+    }
+)";
+
+constexpr auto bingoStyle = R"(
+    QPushButton {
+        background-color: #505050;
+        border: 2px solid white;
+    }
+
+    QPushButton:checked {
+        background-color: #200000;
+        border: 2px solid white;
+    }
+)";
+
 BingoFrame::BingoFrame(QWidget *parent)
     : QFrame(parent)
     , m_grid(new QGridLayout(this))
@@ -15,18 +39,31 @@ BingoFrame::BingoFrame(QWidget *parent)
 
 void BingoFrame::newGame(int number)
 {
+    auto createButton = [this](int i, int j, QString text) -> std::unique_ptr<QPushButton> {
+        std::unique_ptr<QPushButton> button = std::make_unique<QPushButton>(this);
+        button->setCheckable(true);
+        button->setText(text);
+        button->setMaximumWidth(BUTTON_SIZE);
+        button->setMinimumWidth(BUTTON_SIZE);
+        button->setMaximumHeight(BUTTON_SIZE);
+        button->setMinimumHeight(BUTTON_SIZE);
+        button->setStyleSheet(normalStyle);
+        connect(button.get(), &QPushButton::toggled, this, [this, i, j, &button](bool checked){
+            qDebug() << i << j << checked;
+            m_table[i][j] = checked;
+            updateBingo();
+        });
+        return button;
+    };
+
     m_size = number;
-    std::cout << "TEST" << std::endl;
     m_buttons.clear();
     if (BingoItemsManager::instance().readFile()) {
-        std::cerr << "";
+        std::cerr << "Error reading the file" << std::endl;
         for (int i = 0; i < number; ++i) {
             auto &row = m_buttons.emplace_back();
             for (int j = 0; j < number; ++j) {
-                std::unique_ptr<QPushButton> button = std::make_unique<QPushButton>(this);
-                button->setCheckable(true);
-                button->setText("Unknown");
-                row.push_back(std::move(button));
+                row.push_back(std::move(createButton(i, j, "Unknown")));
                 m_grid->addWidget(row.back().get(), i, j);
             }
         }
@@ -39,20 +76,7 @@ void BingoFrame::newGame(int number)
         m_bingos[1].push_back(false);
         for (int j = 0; j < number; ++j) {
             m_table[i].push_back(false);
-            std::unique_ptr<QPushButton> button = std::make_unique<QPushButton>(this);
-            button->setCheckable(true);
-            button->setText(BingoItemsManager::instance().item(i * number + j));
-            button->setMaximumWidth(BUTTON_SIZE);
-            button->setMinimumWidth(BUTTON_SIZE);
-            button->setMaximumHeight(BUTTON_SIZE);
-            button->setMinimumHeight(BUTTON_SIZE);
-            connect(button.get(), &QPushButton::toggled, this, [this, i, j, &button](bool checked){
-                qDebug() << i << j << checked;
-                m_table[i][j] = checked;
-                updateBingo();
-            });
-
-            row.push_back(std::move(button));
+            row.push_back(std::move(createButton(i, j, BingoItemsManager::instance().item(i * m_size + j))));
             m_grid->addWidget(row.back().get(), i, j);
         }
     }
