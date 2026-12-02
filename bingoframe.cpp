@@ -64,6 +64,11 @@ void BingoFrame::newGame(int number)
     m_f_diag_bingo = false;
     m_s_diag_bingo = false;
 
+    if (!m_infinite_mode) {
+        m_counter = 0;
+        emit counterChanged();
+    }
+
     if (BingoItemsManager::instance().readFile()) {
         std::cerr << "Error reading the file" << std::endl;
         for (int i = 0; i < number; ++i) {
@@ -88,6 +93,11 @@ void BingoFrame::newGame(int number)
     }
 }
 
+void BingoFrame::toggleInfiniteMode(bool infinite_mode)
+{
+    m_infinite_mode = infinite_mode;
+}
+
 void BingoFrame::updateBingo()
 {
     bool f_diag = true, s_diag = true;
@@ -98,7 +108,7 @@ void BingoFrame::updateBingo()
                 row = false;
             if (!m_table[j][i])
                 column = false;
-            if (!row && ! column)
+            if (!row && !column)
                 break;
         }
 
@@ -138,6 +148,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
         std::cout << "Column " << k + 1 << " changed from "
                   << m_bingos[BingoType::COLUMN][k] << " to " << status << std::endl;
         if (status == true) {
+            incrementCounter();
             for(int i = 0; i < m_size; ++i) {
                 m_buttons[i][k]->setStyleSheet(bingoStyle);
             }
@@ -152,6 +163,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
         std::cout << "Row " << k + 1 << " changed from "
                   << m_bingos[BingoType::ROW][k] << " to " << status << std::endl;
         if (status == true) {
+            incrementCounter();
             for(int j = 0; j < m_size; ++j) {
                 m_buttons[k][j]->setStyleSheet(bingoStyle);
             }
@@ -165,6 +177,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
     case BingoType::F_DIAG:
         std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << status << std::endl;
         if (status == true) {
+            incrementCounter();
             for(int i = 0; i < m_size; ++i) {
                 m_buttons[i][i]->setStyleSheet(bingoStyle);
             }
@@ -178,6 +191,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
     case BingoType::S_DIAG:
         std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << status << std::endl;
         if (status == true) {
+            incrementCounter();
             for(int i = 0; i < m_size; ++i) {
                 m_buttons[i][m_size - i - 1]->setStyleSheet(bingoStyle);
             }
@@ -191,4 +205,22 @@ void BingoFrame::changedStatus(int type, bool status, int k)
     default:
         std::cerr << "Unrecognized BingoType! Aborting..." << std::endl;
     }
+}
+
+int BingoFrame::counter() const
+{
+    return m_counter;
+}
+
+void BingoFrame::setCounter(int newCounter)
+{
+    if (m_counter == newCounter)
+        return;
+    m_counter = newCounter;
+    emit counterChanged();
+}
+
+void BingoFrame::incrementCounter()
+{
+    setCounter(m_counter + 1);
 }

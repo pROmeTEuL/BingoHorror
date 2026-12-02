@@ -20,25 +20,42 @@ class QGridLayout;
 
 class BingoFrame : public QFrame
 {
+    Q_OBJECT
+    Q_PROPERTY(int counter READ counter WRITE setCounter NOTIFY counterChanged FINAL)
+
 public:
     explicit BingoFrame(QWidget *parent = nullptr);
 
+    int counter() const;
+    void setCounter(int newCounter);
+
 public slots:
     void newGame(int number = 5);
+    void toggleInfiniteMode(bool infinite_mode);
+
+signals:
+    void counterChanged();
 
 private:
     void getDefaultData();
     void updateBingo();
     void changedStatus(int type, bool status, int k = -1);
+    void incrementCounter();
 
 private:
+    int m_size = 0;
+
     QGridLayout *m_grid;
     std::vector<std::vector<std::unique_ptr<QPushButton>>> m_buttons;
+
     std::vector<std::vector<bool>> m_table;
     std::vector<bool> m_bingos[2]; // using basic matrix sizes policy (matrix[n, m]: 0 -> n; 1 -> m)
     bool m_f_diag_bingo = false;
     bool m_s_diag_bingo = false;
-    int m_size = 0;
+
+    int m_counter = 0;
+
+    bool m_infinite_mode = false;
 };
 
 #endif // BINGOFRAME_H

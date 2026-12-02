@@ -256,6 +256,7 @@
     <property name="title">
      <string>Game</string>
     </property>
+    <addaction name="actionInfinite_Mode"/>
    </widget>
    <widget class="QMenu" name="menuSettings">
     <property name="title">
@@ -317,6 +318,14 @@
   <action name="actionQuit">
    <property name="text">
     <string>Quit</string>
+   </property>
+  </action>
+  <action name="actionInfinite_Mode">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Infinite Mode</string>
    </property>
   </action>
  </widget>
