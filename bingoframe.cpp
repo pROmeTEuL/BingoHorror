@@ -138,7 +138,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
             }
         } else {
             for(int i = 0; i < m_size; ++i) {
-                if (!m_bingos[BingoType::ROW][i] && !checkDiag(i, k, m_f_diag_bingo))
+                if (!m_bingos[BingoType::ROW][i] && !checkDiag(i, k, m_f_diag_bingo) && !checkDiag(m_size - i - 1, k, m_s_diag_bingo))
                     m_buttons[i][k]->setStyleSheet(normalStyle);
             }
         }
@@ -152,7 +152,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
             }
         } else {
             for(int j = 0; j < m_size; ++j) {
-                if (!m_bingos[BingoType::COLUMN][j] && !checkDiag(k, j, m_f_diag_bingo))
+                if (!m_bingos[BingoType::COLUMN][j] && !checkDiag(k, j, m_f_diag_bingo) && !checkDiag(k, m_size - j - 1, m_s_diag_bingo))
                     m_buttons[k][j]->setStyleSheet(normalStyle);
             }
         }
@@ -165,7 +165,7 @@ void BingoFrame::changedStatus(int type, bool status, int k)
             }
         } else {
             for(int i = 0; i < m_size; ++i) {
-                if (!m_bingos[BingoType::ROW][i] && !m_bingos[BingoType::COLUMN][i])
+                if (!m_bingos[BingoType::ROW][i] && !m_bingos[BingoType::COLUMN][i] && !checkDiag(i, m_size - i - 1, m_s_diag_bingo))
                     m_buttons[i][i]->setStyleSheet(normalStyle);
             }
         }
