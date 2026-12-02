@@ -58,6 +58,11 @@ void BingoFrame::newGame(int number)
 
     m_size = number;
     m_buttons.clear();
+    m_table.clear();
+    m_bingos[BingoType::COLUMN].clear();
+    m_bingos[BingoType::ROW].clear();
+    m_f_diag_bingo = false;
+    m_s_diag_bingo = false;
 
     if (BingoItemsManager::instance().readFile()) {
         std::cerr << "Error reading the file" << std::endl;
