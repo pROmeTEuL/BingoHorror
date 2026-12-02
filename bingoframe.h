@@ -29,6 +29,7 @@ public slots:
 private:
     void getDefaultData();
     void updateBingo();
+    void changedStatus(int type, bool status, int k = -1);
 
 private:
     QGridLayout *m_grid;

@@ -58,6 +58,7 @@ void BingoFrame::newGame(int number)
 
     m_size = number;
     m_buttons.clear();
+
     if (BingoItemsManager::instance().readFile()) {
         std::cerr << "Error reading the file" << std::endl;
         for (int i = 0; i < number; ++i) {
@@ -84,62 +85,6 @@ void BingoFrame::newGame(int number)
 
 void BingoFrame::updateBingo()
 {
-    auto changedStatus = [this](int type, bool status, int k = -1) -> void {
-        switch (type) {
-        case BingoType::COLUMN:
-            std::cout << "Column " << k + 1 << " changed from "
-                      << m_bingos[BingoType::COLUMN][k] << " to " << status << std::endl;
-            if (status == true) {
-                for(int i = 0; i < m_size; ++i) {
-                    m_buttons[i][k]->setStyleSheet(bingoStyle);
-                }
-            } else {
-                for(int i = 0; i < m_size; ++i) {
-                    m_buttons[i][k]->setStyleSheet(normalStyle);
-                }
-            }
-            return;
-        case BingoType::ROW:
-            std::cout << "Row " << k + 1 << " changed from "
-                      << m_bingos[BingoType::ROW][k] << " to " << status << std::endl;
-            if (status == true) {
-                for(int j = 0; j < m_size; ++j) {
-                    m_buttons[k][j]->setStyleSheet(bingoStyle);
-                }
-            } else {
-                for(int j = 0; j < m_size; ++j) {
-                    m_buttons[k][j]->setStyleSheet(normalStyle);
-                }
-            }
-            return;
-        case BingoType::F_DIAG:
-            std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << status << std::endl;
-            if (status == true) {
-                for(int i = 0; i < m_size; ++i) {
-                    m_buttons[i][i]->setStyleSheet(bingoStyle);
-                }
-            } else {
-                for(int i = 0; i < m_size; ++i) {
-                    m_buttons[i][i]->setStyleSheet(normalStyle);
-                }
-            }
-            return;
-        case BingoType::S_DIAG:
-            std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << status << std::endl;
-            if (status == true) {
-                for(int i = 0; i < m_size; ++i) {
-                    m_buttons[i][m_size - i - 1]->setStyleSheet(bingoStyle);
-                }
-            } else {
-                for(int i = 0; i < m_size; ++i) {
-                    m_buttons[i][m_size - i - 1]->setStyleSheet(normalStyle);
-                }
-            }
-            return;
-        default:
-            std::cerr << "Unrecognized BingoType! Aborting..." << std::endl;
-        }
-    };
     bool f_diag = true, s_diag = true;
     for (int i = 0; i < m_size; ++i) {
         bool row = true, column = true;
@@ -174,4 +119,71 @@ void BingoFrame::updateBingo()
     if (m_s_diag_bingo != s_diag)
         changedStatus(BingoType::S_DIAG, s_diag);
     m_s_diag_bingo = s_diag;
+}
+
+void BingoFrame::changedStatus(int type, bool status, int k)
+{
+
+    constexpr auto checkDiag = [](int i, int j, bool diag) -> bool {
+        return i == j && diag;
+    };
+
+    switch (type) {
+    case BingoType::COLUMN:
+        std::cout << "Column " << k + 1 << " changed from "
+                  << m_bingos[BingoType::COLUMN][k] << " to " << status << std::endl;
+        if (status == true) {
+            for(int i = 0; i < m_size; ++i) {
+                m_buttons[i][k]->setStyleSheet(bingoStyle);
+            }
+        } else {
+            for(int i = 0; i < m_size; ++i) {
+                if (!m_bingos[BingoType::ROW][i] && !checkDiag(i, k, m_f_diag_bingo))
+                    m_buttons[i][k]->setStyleSheet(normalStyle);
+            }
+        }
+        return;
+    case BingoType::ROW:
+        std::cout << "Row " << k + 1 << " changed from "
+                  << m_bingos[BingoType::ROW][k] << " to " << status << std::endl;
+        if (status == true) {
+            for(int j = 0; j < m_size; ++j) {
+                m_buttons[k][j]->setStyleSheet(bingoStyle);
+            }
+        } else {
+            for(int j = 0; j < m_size; ++j) {
+                if (!m_bingos[BingoType::COLUMN][j] && !checkDiag(k, j, m_f_diag_bingo))
+                    m_buttons[k][j]->setStyleSheet(normalStyle);
+            }
+        }
+        return;
+    case BingoType::F_DIAG:
+        std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << status << std::endl;
+        if (status == true) {
+            for(int i = 0; i < m_size; ++i) {
+                m_buttons[i][i]->setStyleSheet(bingoStyle);
+            }
+        } else {
+            for(int i = 0; i < m_size; ++i) {
+                if (!m_bingos[BingoType::ROW][i] && !m_bingos[BingoType::COLUMN][i])
+                    m_buttons[i][i]->setStyleSheet(normalStyle);
+            }
+        }
+        return;
+    case BingoType::S_DIAG:
+        std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << status << std::endl;
+        if (status == true) {
+            for(int i = 0; i < m_size; ++i) {
+                m_buttons[i][m_size - i - 1]->setStyleSheet(bingoStyle);
+            }
+        } else {
+            for(int i = 0; i < m_size; ++i) {
+                if (!m_bingos[BingoType::ROW][i] && !m_bingos[BingoType::COLUMN][m_size - i - 1] && !checkDiag(i, m_size - i - 1, m_f_diag_bingo))
+                    m_buttons[i][m_size - i - 1]->setStyleSheet(normalStyle);
+            }
+        }
+        return;
+    default:
+        std::cerr << "Unrecognized BingoType! Aborting..." << std::endl;
+    }
 }
