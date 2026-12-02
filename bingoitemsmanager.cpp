@@ -30,7 +30,7 @@ void BingoItemsManager::readFileFromAbsolutePath(std::string path)
 
 const QString &BingoItemsManager::item(int index)
 {
-    if (index < 0 || index > m_items.size())
+    if (index < 0 || index >= m_items.size())
         return {"Invalid index"};
     return m_items[index];
 }
