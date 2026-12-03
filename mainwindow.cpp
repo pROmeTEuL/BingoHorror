@@ -19,6 +19,10 @@ MainWindow::MainWindow(QWidget *parent)
         QString str = "Marked: " + QString::number(frame->buttonsMarked()) + "/" + QString::number(frame->size() * frame->size());
         label->setText(str);
     });
+    connect(ui->bingoFrame, &BingoFrame::buttonsMarkedChanged, ui->progressBar, [bar = ui->progressBar, frame = ui->bingoFrame](){
+        bar->setValue(frame->buttonsMarked());
+        bar->setMaximum(frame->size() * frame->size());
+    });
 }
 
 MainWindow::~MainWindow()
