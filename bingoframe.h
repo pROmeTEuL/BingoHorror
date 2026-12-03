@@ -22,12 +22,18 @@ class BingoFrame : public QFrame
 {
     Q_OBJECT
     Q_PROPERTY(int counter READ counter WRITE setCounter NOTIFY counterChanged FINAL)
+    Q_PROPERTY(int buttonsMarked READ buttonsMarked WRITE setButtonsMarked NOTIFY buttonsMarkedChanged FINAL)
 
 public:
     explicit BingoFrame(QWidget *parent = nullptr);
 
+    int size() const;
+
     int counter() const;
     void setCounter(int newCounter);
+
+    int buttonsMarked() const;
+    void setButtonsMarked(int newButtonsChecked);
 
 public slots:
     void newGame(int number = 5);
@@ -35,6 +41,8 @@ public slots:
 
 signals:
     void counterChanged();
+
+    void buttonsMarkedChanged();
 
 private:
     void getDefaultData();
@@ -53,7 +61,8 @@ private:
     bool m_f_diag_bingo = false;
     bool m_s_diag_bingo = false;
 
-    int m_counter = 0;
+    int m_counter = -1;
+    int m_buttonsMarked = 0;
 
     bool m_infinite_mode = false;
 };

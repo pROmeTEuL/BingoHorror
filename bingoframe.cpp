@@ -37,6 +37,11 @@ BingoFrame::BingoFrame(QWidget *parent)
 {
 }
 
+int BingoFrame::size() const
+{
+    return m_size;
+}
+
 void BingoFrame::newGame(int number)
 {
     auto createButton = [this](int i, int j, QString text) -> std::unique_ptr<QPushButton> {
@@ -51,6 +56,10 @@ void BingoFrame::newGame(int number)
         connect(button.get(), &QPushButton::toggled, this, [this, i, j, &button](bool checked){
             qDebug() << i << j << checked;
             m_table[i][j] = checked;
+            if (checked)
+                setButtonsMarked(m_buttonsMarked + 1);
+            else
+                setButtonsMarked(m_buttonsMarked - 1);
             updateBingo();
         });
         return button;
@@ -63,10 +72,10 @@ void BingoFrame::newGame(int number)
     m_bingos[BingoType::ROW].clear();
     m_f_diag_bingo = false;
     m_s_diag_bingo = false;
+    setButtonsMarked(0);
 
     if (!m_infinite_mode) {
-        m_counter = 0;
-        emit counterChanged();
+        setCounter(0);
     }
 
     if (BingoItemsManager::instance().readFile()) {
@@ -223,4 +232,17 @@ void BingoFrame::setCounter(int newCounter)
 void BingoFrame::incrementCounter()
 {
     setCounter(m_counter + 1);
+}
+
+int BingoFrame::buttonsMarked() const
+{
+    return m_buttonsMarked;
+}
+
+void BingoFrame::setButtonsMarked(int newButtonsChecked)
+{
+    if (m_buttonsMarked == newButtonsChecked)
+        return;
+    m_buttonsMarked = newButtonsChecked;
+    emit buttonsMarkedChanged();
 }

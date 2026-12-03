@@ -15,6 +15,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->bingoFrame, &BingoFrame::counterChanged, ui->bingosCompleted, [label = ui->bingosCompleted, frame = ui->bingoFrame](){
         label->setText(QString::number(frame->counter()));
     });
+    connect(ui->bingoFrame, &BingoFrame::buttonsMarkedChanged, ui->buttonsMarked, [label = ui->buttonsMarked, frame = ui->bingoFrame](){
+        QString str = "Marked: " + QString::number(frame->buttonsMarked()) + "/" + QString::number(frame->size() * frame->size());
+        label->setText(str);
+    });
 }
 
 MainWindow::~MainWindow()
