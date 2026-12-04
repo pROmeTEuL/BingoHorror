@@ -13,6 +13,7 @@ QtApplication {
     ]
 
     files: [
+        "bestset.txt",
         "bingoframe.cpp",
         "bingoframe.h",
         "bingoitemsmanager.cpp",
