@@ -1,6 +1,9 @@
 #include "bingoframe.h"
 
 #include <QGridLayout>
+#include <QTextLayout>
+#include <QTextOption>
+
 #include <iostream>
 
 #include "bingoitemsmanager.h"
@@ -46,13 +49,34 @@ void BingoFrame::newGame(int number)
 {
     auto createButton = [this](int i, int j, QString text) -> std::unique_ptr<QPushButton> {
         std::unique_ptr<QPushButton> button = std::make_unique<QPushButton>(this);
+
         button->setCheckable(true);
-        button->setText(text);
         button->setMaximumWidth(BUTTON_SIZE);
         button->setMinimumWidth(BUTTON_SIZE);
         button->setMaximumHeight(BUTTON_SIZE);
         button->setMinimumHeight(BUTTON_SIZE);
         button->setStyleSheet(normalStyle);
+
+        QTextLayout layout(text, button->font());
+        QTextOption options;
+        options.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+        layout.setTextOption(options);
+
+        constexpr int horizontalPadding = 12;
+        QStringList lines;
+
+        layout.beginLayout();
+        while (true) {
+            QTextLine line = layout.createLine();
+            if (!line.isValid())
+                break;
+            line.setLineWidth(BUTTON_SIZE - horizontalPadding);
+            lines.append(text.mid(line.textStart(), line.textLength()).trimmed());
+        }
+        layout.endLayout();
+
+        button->setText(lines.join(QLatin1Char('\n')));
+
         connect(button.get(), &QPushButton::toggled, this, [this, i, j, &button](bool checked){
             qDebug() << i << j << checked;
             m_table[i][j] = checked;
@@ -78,7 +102,7 @@ void BingoFrame::newGame(int number)
         setCounter(0);
     }
 
-    if (BingoItemsManager::instance().readFile()) {
+    if (BingoItemsManager::instance().readFile("bestset.txt")) {
         std::cerr << "Error reading the file" << std::endl;
         for (int i = 0; i < number; ++i) {
             auto &row = m_buttons.emplace_back();
