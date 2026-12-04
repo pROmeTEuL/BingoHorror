@@ -8,8 +8,33 @@
 
 #include "bingoitemsmanager.h"
 
-#define BUTTON_SIZE 125
+#ifdef __MACH__
+#define BUTTON_SIZE 90
+constexpr auto normalStyle = R"(
+    QPushButton {
+        background-color: #909090;
+        border: 2px solid white;
+    }
 
+    QPushButton:checked {
+        background-color: #505050;
+        border: 2px solid white;
+    }
+)";
+
+constexpr auto bingoStyle = R"(
+    QPushButton {
+        background-color: #909090;
+        border: 2px solid white;
+    }
+
+    QPushButton:checked {
+        background-color: #700000;
+        border: 2px solid white;
+    }
+)";
+#else
+#define BUTTON_SIZE 125
 constexpr auto normalStyle = R"(
     QPushButton {
         background-color: #505050;
@@ -33,6 +58,9 @@ constexpr auto bingoStyle = R"(
         border: 2px solid white;
     }
 )";
+#endif
+
+
 
 BingoFrame::BingoFrame(QWidget *parent)
     : QFrame(parent)
