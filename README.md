@@ -14,7 +14,7 @@ Acesta este scris în C++ folosind framework-ul Qt.
     - [ ] Schemă de bingo nouă
     - [ ] Încărcare schemă de bingo
     - [ ] Importare cuvinte din fișier txt
-    - [ ] Buton ieșire
+    - [x] Buton ieșire
   - [ ] Joc:
     - [x] Mod infinit
     - Potențiale adăugări...
@@ -53,7 +53,7 @@ It is written in C++ using the Qt framework.
     - [ ] New bingo template
     - [ ] Load bingo template
     - [ ] Import words from a TXT file
-    - [ ] Exit button
+    - [x] Exit button
   - [ ] Game:
     - [x] Endless mode
     - Potential additions...
