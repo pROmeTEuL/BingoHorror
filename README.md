@@ -35,6 +35,7 @@ Acesta este scris în C++ folosind framework-ul Qt.
   - [x] Colorare în funcție de stare (marcat sau nu)
   - [x] Colorare în funcție de bingo (pe linii, coloane și diagonale)
   - [ ] Mod de editare
+  - [ ] Căsuțe așezate în mod aleator
 - [x] Fișiere pentru schema de bingo obișnuită și schema de bingo recomandată
 - [ ] Temă personalizată
 
@@ -74,5 +75,6 @@ It is written in C++ using the Qt framework.
   - [x] Color coding based on cell state (marked or unmarked)
   - [x] Color coding for completed bingos (rows, columns, and diagonals)
   - [ ] Edit mode
+  - [ ] Randomized cells mode
 - [x] Files for the standard and recommended bingo templates
 - [ ] Custom theme
