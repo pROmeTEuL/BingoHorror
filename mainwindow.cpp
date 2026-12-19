@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "bingoitemsmanager.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -11,6 +12,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(ui->actionInfinite_Mode, &QAction::toggled, ui->bingoFrame, [frame = ui->bingoFrame](bool checked){
         frame->toggleInfiniteMode(checked);
+    });
+    connect(ui->actionRandomised, &QAction::toggled, &BingoItemsManager::instance(), [](bool checked) {
+        BingoItemsManager::instance().toggleRandomized(checked);
     });
     connect(ui->bingoFrame, &BingoFrame::counterChanged, ui->bingosCompleted, [label = ui->bingosCompleted, frame = ui->bingoFrame](){
         label->setText(QString::number(frame->counter()));

@@ -17,6 +17,7 @@ Acesta este scris în C++ folosind framework-ul Qt.
     - [x] Buton ieșire
   - [ ] Joc:
     - [x] Mod infinit
+    - [x] Căsuțe aleatorii
     - Potențiale adăugări...
   - [ ] Setări:
     - Adăugări pe finalul proiectului...
@@ -57,6 +58,7 @@ It is written in C++ using the Qt framework.
     - [x] Exit button
   - [ ] Game:
     - [x] Endless mode
+    - [x] Randomised cells
     - Potential additions...
   - [ ] Settings:
     - Additions towards the end of the project...
