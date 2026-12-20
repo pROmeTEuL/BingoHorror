@@ -120,10 +120,17 @@ void BingoFrame::newGame(int number)
     m_size = number;
     m_buttons.clear();
     m_table.clear();
-    m_bingos[BingoType::COLUMN].clear();
-    m_bingos[BingoType::ROW].clear();
-    m_f_diag_bingo = false;
-    m_s_diag_bingo = false;
+
+    m_bingos_highlight[BingoType::COLUMN].clear();
+    m_bingos_highlight[BingoType::ROW].clear();
+    m_f_diag_bingo_highlight = false;
+    m_s_diag_bingo_highlight = false;
+
+    m_bingos_this_game[BingoType::COLUMN].clear();
+    m_bingos_this_game[BingoType::ROW].clear();
+    m_f_diag_bingo_this_game = false;
+    m_s_diag_bingo_this_game = false;
+
     setButtonsMarked(0);
 
     if (!m_infinite_mode) {
@@ -144,8 +151,10 @@ void BingoFrame::newGame(int number)
     for (int i = 0; i < number; ++i) {
         auto &row = m_buttons.emplace_back();
         m_table.emplace_back();
-        m_bingos[0].push_back(false);
-        m_bingos[1].push_back(false);
+        m_bingos_highlight[0].push_back(false);
+        m_bingos_highlight[1].push_back(false);
+        m_bingos_this_game[0].push_back(false);
+        m_bingos_this_game[1].push_back(false);
         for (int j = 0; j < number; ++j) {
             m_table[i].push_back(false);
             row.push_back(std::move(createButton(i, j, BingoItemsManager::instance().item(i * m_size + j))));
@@ -173,13 +182,13 @@ void BingoFrame::updateBingo()
                 break;
         }
 
-        if (m_bingos[BingoType::COLUMN][i] != column)
+        if (m_bingos_highlight[BingoType::COLUMN][i] != column)
             changedStatus(BingoType::COLUMN, column, i);
-        m_bingos[BingoType::COLUMN][i] = column;
+        m_bingos_highlight[BingoType::COLUMN][i] = column;
 
-        if (m_bingos[BingoType::ROW][i] != row)
+        if (m_bingos_highlight[BingoType::ROW][i] != row)
             changedStatus(BingoType::ROW, row, i);
-        m_bingos[BingoType::ROW][i] = row;
+        m_bingos_highlight[BingoType::ROW][i] = row;
 
         if (!m_table[i][i])
             f_diag = false;
@@ -188,13 +197,13 @@ void BingoFrame::updateBingo()
             s_diag = false;
     }
 
-    if (m_f_diag_bingo != f_diag)
+    if (m_f_diag_bingo_highlight != f_diag)
         changedStatus(BingoType::F_DIAG, f_diag);
-    m_f_diag_bingo = f_diag;
+    m_f_diag_bingo_highlight = f_diag;
 
-    if (m_s_diag_bingo != s_diag)
+    if (m_s_diag_bingo_highlight != s_diag)
         changedStatus(BingoType::S_DIAG, s_diag);
-    m_s_diag_bingo = s_diag;
+    m_s_diag_bingo_highlight = s_diag;
 }
 
 void BingoFrame::changedStatus(int type, bool status, int k)
@@ -207,58 +216,70 @@ void BingoFrame::changedStatus(int type, bool status, int k)
     switch (type) {
     case BingoType::COLUMN:
         std::cout << "Column " << k + 1 << " changed from "
-                  << m_bingos[BingoType::COLUMN][k] << " to " << status << std::endl;
+                  << m_bingos_highlight[BingoType::COLUMN][k] << " to " << status << std::endl;
         if (status == true) {
-            incrementCounter();
+            if (!m_bingos_this_game[BingoType::COLUMN][k]) {
+                incrementCounter();
+                m_bingos_this_game[BingoType::COLUMN][k] = true;
+            }
             for(int i = 0; i < m_size; ++i) {
                 m_buttons[i][k]->setStyleSheet(bingoStyle);
             }
         } else {
             for(int i = 0; i < m_size; ++i) {
-                if (!m_bingos[BingoType::ROW][i] && !checkDiag(i, k, m_f_diag_bingo) && !checkDiag(m_size - i - 1, k, m_s_diag_bingo))
+                if (!m_bingos_highlight[BingoType::ROW][i] && !checkDiag(i, k, m_f_diag_bingo_highlight) && !checkDiag(m_size - i - 1, k, m_s_diag_bingo_highlight))
                     m_buttons[i][k]->setStyleSheet(normalStyle);
             }
         }
         return;
     case BingoType::ROW:
         std::cout << "Row " << k + 1 << " changed from "
-                  << m_bingos[BingoType::ROW][k] << " to " << status << std::endl;
+                  << m_bingos_highlight[BingoType::ROW][k] << " to " << status << std::endl;
         if (status == true) {
-            incrementCounter();
+            if (!m_bingos_this_game[BingoType::ROW][k]) {
+                incrementCounter();
+                m_bingos_this_game[BingoType::ROW][k] = true;
+            }
             for(int j = 0; j < m_size; ++j) {
                 m_buttons[k][j]->setStyleSheet(bingoStyle);
             }
         } else {
             for(int j = 0; j < m_size; ++j) {
-                if (!m_bingos[BingoType::COLUMN][j] && !checkDiag(k, j, m_f_diag_bingo) && !checkDiag(k, m_size - j - 1, m_s_diag_bingo))
+                if (!m_bingos_highlight[BingoType::COLUMN][j] && !checkDiag(k, j, m_f_diag_bingo_highlight) && !checkDiag(k, m_size - j - 1, m_s_diag_bingo_highlight))
                     m_buttons[k][j]->setStyleSheet(normalStyle);
             }
         }
         return;
     case BingoType::F_DIAG:
-        std::cout << "Frist diag changed from " << m_f_diag_bingo << " to " << status << std::endl;
+        std::cout << "Frist diag changed from " << m_f_diag_bingo_highlight << " to " << status << std::endl;
         if (status == true) {
-            incrementCounter();
+            if (!m_f_diag_bingo_this_game) {
+                incrementCounter();
+                m_f_diag_bingo_this_game = true;
+            }
             for(int i = 0; i < m_size; ++i) {
                 m_buttons[i][i]->setStyleSheet(bingoStyle);
             }
         } else {
             for(int i = 0; i < m_size; ++i) {
-                if (!m_bingos[BingoType::ROW][i] && !m_bingos[BingoType::COLUMN][i] && !checkDiag(i, m_size - i - 1, m_s_diag_bingo))
+                if (!m_bingos_highlight[BingoType::ROW][i] && !m_bingos_highlight[BingoType::COLUMN][i] && !checkDiag(i, m_size - i - 1, m_s_diag_bingo_highlight))
                     m_buttons[i][i]->setStyleSheet(normalStyle);
             }
         }
         return;
     case BingoType::S_DIAG:
-        std::cout << "Second diag changed from " << m_s_diag_bingo << " to " << status << std::endl;
+        std::cout << "Second diag changed from " << m_s_diag_bingo_highlight << " to " << status << std::endl;
         if (status == true) {
-            incrementCounter();
+            if (!m_s_diag_bingo_this_game) {
+                incrementCounter();
+                m_s_diag_bingo_this_game = true;
+            }
             for(int i = 0; i < m_size; ++i) {
                 m_buttons[i][m_size - i - 1]->setStyleSheet(bingoStyle);
             }
         } else {
             for(int i = 0; i < m_size; ++i) {
-                if (!m_bingos[BingoType::ROW][i] && !m_bingos[BingoType::COLUMN][m_size - i - 1] && !checkDiag(i, m_size - i - 1, m_f_diag_bingo))
+                if (!m_bingos_highlight[BingoType::ROW][i] && !m_bingos_highlight[BingoType::COLUMN][m_size - i - 1] && !checkDiag(i, m_size - i - 1, m_f_diag_bingo_highlight))
                     m_buttons[i][m_size - i - 1]->setStyleSheet(normalStyle);
             }
         }

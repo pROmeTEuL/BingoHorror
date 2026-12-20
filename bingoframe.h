@@ -57,9 +57,13 @@ private:
     std::vector<std::vector<std::unique_ptr<QPushButton>>> m_buttons;
 
     std::vector<std::vector<bool>> m_table;
-    std::vector<bool> m_bingos[2]; // using basic matrix sizes policy (matrix[n, m]: 0 -> n; 1 -> m)
-    bool m_f_diag_bingo = false;
-    bool m_s_diag_bingo = false;
+    std::vector<bool> m_bingos_highlight[2]; // using basic matrix sizes policy (matrix[n, m]: 0 -> n; 1 -> m)
+    bool m_f_diag_bingo_highlight = false;
+    bool m_s_diag_bingo_highlight = false;
+
+    std::vector<bool> m_bingos_this_game[2]; // using basic matrix sizes policy (matrix[n, m]: 0 -> n; 1 -> m)
+    bool m_f_diag_bingo_this_game = false;
+    bool m_s_diag_bingo_this_game = false;
 
     int m_counter = -1;
     int m_buttonsMarked = 0;

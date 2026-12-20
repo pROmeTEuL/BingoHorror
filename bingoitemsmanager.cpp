@@ -44,14 +44,9 @@ int BingoItemsManager::readFile(std::string filename)
     return 0;
 }
 
-void BingoItemsManager::readFileFromAbsolutePath(std::string path)
-{
-
-}
-
 const QString &BingoItemsManager::item(size_t index)
 {
-    if (index < 0 || index >= m_items.size())
+    if (index >= m_items.size())
         return {"Invalid index"};
     return m_items[index];
 }

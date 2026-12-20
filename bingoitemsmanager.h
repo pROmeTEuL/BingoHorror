@@ -15,7 +15,6 @@ public:
     static BingoItemsManager &instance();
 
     int readFile(std::string filename = "defaultset.txt");
-    void readFileFromAbsolutePath(std::string path);
 
     const QString &item(size_t index);
 
