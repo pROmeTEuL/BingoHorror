@@ -65,7 +65,7 @@ private:
     bool m_f_diag_bingo_this_game = false;
     bool m_s_diag_bingo_this_game = false;
 
-    int m_counter = -1;
+    int m_counter = 0;
     int m_buttonsMarked = 0;
 
     bool m_infinite_mode = false;
